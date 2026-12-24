@@ -1,7 +1,7 @@
 name: refresh
 
-# Once a day: redraw the contribution graph and pull the newest blog posts into the README. Commits
-# only when something changed, as github-actions[bot], so these commits do not count as Sanam's.
+# Once a day: pull the newest blog posts into the README. Commits only when the list changed, as
+# github-actions[bot], so these commits do not count as Sanam's.
 on:
   schedule:
     - cron: '30 0 * * *'
@@ -10,24 +10,24 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: refresh
+
 jobs:
   refresh:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 22
-      - run: node scripts/contributions.mjs
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: node scripts/cards.mjs
+          node-version: 24
       - run: node scripts/posts.mjs
       - name: Commit when something changed
         run: |
-          git add -A assets README.md
+          git add README.md
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh contributions and posts"
+          git commit -m "chore: refresh posts"
           git push
